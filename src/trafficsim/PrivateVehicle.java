@@ -19,7 +19,7 @@ public class PrivateVehicle extends Vehicle {
      * @param itinerary     the list of roads the vehicle will follow
      */
     public PrivateVehicle(String registration, double maxSpeed, double usualSpeed,
-                          boolean runsRedLights, List<Road> itinerary) {
+            boolean runsRedLights, List<Road> itinerary) {
         super(registration, maxSpeed, usualSpeed, runsRedLights, itinerary);
         // TODO
     }
@@ -34,5 +34,9 @@ public class PrivateVehicle extends Vehicle {
     public double legalSpeed(Road r) {
         // TODO: limit x 1
         throw new UnsupportedOperationException("TODO");
+    }
+
+    public int get_priority() {
+        return 0;
     }
 }

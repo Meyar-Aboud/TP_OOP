@@ -20,7 +20,7 @@ public class EmergencyVehicle extends Vehicle {
      * @param itinerary     the list of roads the vehicle will follow
      */
     public EmergencyVehicle(String registration, double maxSpeed, double usualSpeed,
-                            boolean runsRedLights, List<Road> itinerary) {
+            boolean runsRedLights, List<Road> itinerary) {
         super(registration, maxSpeed, usualSpeed, runsRedLights, itinerary);
         // TODO
     }
@@ -44,6 +44,10 @@ public class EmergencyVehicle extends Vehicle {
     public boolean isEmergency() {
         // TODO: true
         throw new UnsupportedOperationException("TODO");
+    }
+
+    public int get_priority() {
+        return 1;
     }
 
     /**

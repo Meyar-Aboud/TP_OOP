@@ -45,4 +45,7 @@ public class HeavyVehicle extends Vehicle {
         // TODO: true
         throw new UnsupportedOperationException("TODO");
     }
+    public int get_priority() {
+        return 0;
+    }
 }

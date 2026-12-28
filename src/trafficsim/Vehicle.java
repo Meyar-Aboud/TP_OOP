@@ -49,7 +49,10 @@ public abstract class Vehicle {
      * @return the legal speed in km/h
      */
     public abstract double legalSpeed(Road r);
-
+    public abstract int get_priority();
+    public void display_in_road(){
+        System.out.println("Vehicle : "+this.registration+ "Current speed : "+ this.actualSpeed + " current position : "+this.position);
+    }
     /**
      * @return false here
      */
