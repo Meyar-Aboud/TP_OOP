@@ -1,6 +1,8 @@
 package trafficsim;
 import java.util.Locale;
- @author Benagoune Kinane El Anis
+/**
+ * @author Benagoune Kinane El Anis
+ */
 public class Offence {
 
     private Vehicle vehicle;
