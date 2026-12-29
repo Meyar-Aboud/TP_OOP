@@ -4,86 +4,63 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The register of all offences reported during a simulation, in the order in
- * which they were reported.
- *
- * @author [PARTNER NAME]
+ * @author Benagoune Kinane El Anis
  */
-public class OffenceRegister {
 
+public class OffenceRegister {
     private List<Offence> offences = new ArrayList<>();
 
-    /**
-     * Adds a reported offence.
-     *
-     * @param o the offence to add
-     */
-    public void add(Offence o) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
-    }
 
-    /**
-     * @param v the vehicle
-     * @return the offences committed by the given vehicle, in order reported
-     */
-    public List<Offence> byVehicle(Vehicle v) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
-    }
+public void add( Offence o){
+    offences.add(o);
+}
+public int size( ){
+    return offences.size();
+}
+public List<Offence> getOffences() {
+    return offences;
+}
 
-    /**
-     * @param t the type
-     * @return the offences of the given type, in order reported
-     */
-    public List<Offence> byType(OffenceType t) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+public List<Offence> byVehicle(Vehicle v) {
+    List<Offence> result = new ArrayList<>();
+    for (Offence o : offences) {
+        if (o.getVehicle() == v) {
+            result.add(o);
+        }
     }
-
-    /**
-     * @param u the enforcement unit
-     * @return the number of offences reported by the given enforcement unit
-     */
-    public int countBy(EnforcementUnit u) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+    return result;
+}
+public List<Offence> byType(OffenceType t) {
+    List<Offence> result = new ArrayList<>();
+    for (Offence o : offences) {
+        if (o.getType() == t) {
+            result.add(o);
+        }
     }
-
-    /**
-     * @return the number of offences in this register
-     */
-    public int size() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+    return result;
+}
+public int countBy( EnforcementUnit u){
+    int count = 0;
+    for(Offence o : offences){
+        if(o.getAuthor()==u){
+            count++;
+        }
     }
-
-    /**
-     * Says whether the given committed offence was reported.
-     *
-     * @param v the vehicle
-     * @param r the road
-     * @param t the type
-     * @return true if an offence of that vehicle, road and type is registered
-     */
-    public boolean contains(Vehicle v, Road r, OffenceType t) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+    return count;
+}
+public boolean contains(Vehicle v, Road r, OffenceType t) {
+    for (Offence o : offences) {
+        if (o.getVehicle() == v && o.getRoad() == r && o.getType() == t) {
+            return true;
+        }
     }
-
-    /**
-     * Removes the offences of emergency vehicles from this register.
-     */
-    public void removeEmergency() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+    return false;
+}
+public void removeEmergency() {
+    for (int i = offences.size() - 1; i >= 0; i--) {
+        if (offences.get(i).getVehicle().isEmergency()) {
+            offences.remove(i);
+        }
     }
-
-    /**
-     * @return the offences, in order reported
-     */
-    public List<Offence> getOffences() {
-        // TODO: return offences
-        throw new UnsupportedOperationException("TODO");
-    }
+}
 }
