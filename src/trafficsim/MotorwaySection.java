@@ -4,7 +4,7 @@ package trafficsim;
  * A motorway section, where vehicles too slow to reach the minimum speed are
  * not allowed.
  *
- * @author [MY NAME]
+ * @author Aboud;
  */
 public class MotorwaySection extends Road {
 
@@ -12,31 +12,21 @@ public class MotorwaySection extends Road {
 
     /**
      * Creates a motorway section.
-     *
-     * @param code       the road code
-     * @param name       the road name
-     * @param start      the start intersection
-     * @param end        the end intersection
-     * @param length     the length in meters
-     * @param speedLimit the speed limit in km/h
-     * @param minSpeed   the minimum speed in km/h
+     * 
      */
-    public MotorwaySection(String code, String name, Intersection start, Intersection end,
-                           double length, double speedLimit, double minSpeed) {
-        super(code, name, start, end, length, speedLimit);
-        // TODO: store minSpeed
+    public MotorwaySection(String name, Intersection start, Intersection end,
+            double length, double speedLimit, double minSpeed) {
+        super(name, start, end, length, speedLimit);
+        this.minSpeed = minSpeed;
     }
 
     /**
      * A vehicle is allowed on this section only if its max speed or legal
      * speed here is at least the minimum speed.
-     *
-     * @param v the vehicle
-     * @return false if max speed or legal speed here &lt; minSpeed
+     * 
      */
     @Override
     public boolean isAllowed(Vehicle v) {
-        // TODO: false if max speed or legal speed here < minSpeed
-        throw new UnsupportedOperationException("TODO");
+        return !(v.getMaxSpeed() < minSpeed || v.legalSpeed(this) < minSpeed);
     }
 }

@@ -1,67 +1,57 @@
 package trafficsim;
 
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
  * An intersection controlled by two traffic lights, one per group of incoming
  * roads.
  *
- * @author [MY NAME]
+ * @author Aboud
  */
 public class TrafficLightIntersection extends Intersection {
 
     private TrafficLight first;
     private TrafficLight second;
-    private Map<Road, TrafficLight> controlledBy = new LinkedHashMap<>();
+    private Map<Road, TrafficLight> controlledBy = new HashMap<>();
 
     /**
      * Creates a traffic-light intersection: the first light starts GREEN, the
      * second starts RED.
-     *
-     * @param code the intersection code
-     * @param name the intersection name
      */
-    public TrafficLightIntersection(String code, String name) {
-        super(code, name);
-        // TODO: first starts GREEN, second RED
+    public TrafficLightIntersection(String name) {
+        super(name);
+        first = new TrafficLight(LightColor.GREEN);
+        second = new TrafficLight(LightColor.RED);
+
     }
 
     /**
      * Assigns a traffic light to an incoming road.
-     *
-     * @param r     the incoming road
-     * @param light the light controlling it
      */
     public void assign(Road r, TrafficLight light) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        controlledBy.put(r, light);
     }
 
     /**
      * Gives the traffic light that controls the given incoming road.
-     *
-     * @param r the incoming road
-     * @return the light controlling r
      */
     @Override
     public TrafficLight lightFor(Road r) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        return controlledBy.get(r);
     }
 
     /**
      * The vehicle at the head of the given road's queue can cross if its light
      * is green, or if it runs red lights (in which case it commits a
      * RED_LIGHT offence when the light is red).
-     *
-     * @param from the road the vehicle arrives from
-     * @return green, or the head runs red lights (commit RED_LIGHT if the light is red)
      */
     @Override
     public boolean canCross(Road from) {
-        // TODO: green, or the head runs red lights (commit RED_LIGHT if the light is red)
-        throw new UnsupportedOperationException("TODO");
+        if (controlledBy.get(from).getColor() == LightColor.GREEN || from.getQueue().peek().isRunsRedLights()) {
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -70,16 +60,15 @@ public class TrafficLightIntersection extends Intersection {
      */
     @Override
     public void updateLights() {
-        // TODO: update only the non-red light; if it turns red, turnGreen() the other
-        throw new UnsupportedOperationException("TODO");
+        first.updateColor();
+        second.updateColor();
     }
 
     /**
      * Displays the state of this intersection's lights.
      */
     public void displayLights() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+
     }
 
     /**
@@ -87,23 +76,21 @@ public class TrafficLightIntersection extends Intersection {
      */
     @Override
     public void reset() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        first.reset();
+        second.reset();
     }
 
     /**
      * @return the first light
      */
     public TrafficLight getFirst() {
-        // TODO: return first
-        throw new UnsupportedOperationException("TODO");
+        return first;
     }
 
     /**
      * @return the second light
      */
     public TrafficLight getSecond() {
-        // TODO: return second
-        throw new UnsupportedOperationException("TODO");
+        return second;
     }
 }

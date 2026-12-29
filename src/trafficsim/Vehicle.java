@@ -30,15 +30,9 @@ public abstract class Vehicle {
 
     /**
      * Creates a vehicle.
-     *
-     * @param registration  the registration (e.g. V1)
-     * @param maxSpeed      the max speed in km/h
-     * @param usualSpeed    the usual speed in km/h
-     * @param runsRedLights true if the vehicle runs red lights
-     * @param itinerary     the list of roads the vehicle will follow
      */
     protected Vehicle(String registration, double maxSpeed, double usualSpeed,
-                      boolean runsRedLights, List<Road> itinerary) {
+            boolean runsRedLights, List<Road> itinerary) {
         // TODO: store registration, maxSpeed, usualSpeed, runsRedLights, itinerary
     }
 
@@ -49,10 +43,14 @@ public abstract class Vehicle {
      * @return the legal speed in km/h
      */
     public abstract double legalSpeed(Road r);
+
     public abstract int get_priority();
-    public void display_in_road(){
-        System.out.println("Vehicle : "+this.registration+ "Current speed : "+ this.actualSpeed + " current position : "+this.position);
+
+    public void display_in_road() {
+        System.out.println("Vehicle : " + this.registration + "Current speed : " + this.actualSpeed
+                + " current position : " + this.position);
     }
+
     /**
      * @return false here
      */
@@ -84,25 +82,46 @@ public abstract class Vehicle {
      * Makes the vehicle depart from position 0 of its first road, committing a
      * PROHIBITED_ROAD offence if the road does not allow it.
      *
-     * @author [MY NAME]
+     * @author Aboud
      */
     public void depart() {
-        // TODO: position 0 of first road; commit PROHIBITED_ROAD if not allowed
-        throw new UnsupportedOperationException("TODO");
+        roadIndex = 0;
+        position = 0;
+        currentRoad = itinerary.get(roadIndex);
+        currentRoad.getVehicles().add(this);
+        if (!itinerary.get(roadIndex).isAllowed(this)) {
+            commit(itinerary.get(roadIndex), OffenceType.PROHIBITED_ROAD);
+        }
     }
 
     /**
-     * Step c: the vehicle moves by usualSpeed * 1000 / 3600 meters, stops at
-     * the end of the road, is added to the road's movedThisSecond list, commits
-     * SPEEDING according to its actual speed; at the end it leaves the district
-     * or records its arrival time and enters the queue.
-     *
-     * @param time the current simulation time (in seconds)
-     * @author [MY NAME]
+     * move the vehicle one second
+     * 
+     * @author Aboud
      */
     public void move(int time) {
-        // TODO: step c: usualSpeed*1000/3600 m, stop at the end; add to movedThisSecond; commit SPEEDING on actual speed; at the end leave the district, or record arrival time and enter the queue
-        throw new UnsupportedOperationException("TODO");
+
+        this.previousPosition = position;
+        this.position = position + usualSpeed / 3.6;
+
+        if (position >= currentRoad.getLength()) {
+            currentRoad.getVehicles().remove(this);
+            position = currentRoad.getLength();
+
+            if (currentRoad == itinerary.getLast()) {
+                left = true;
+            } else {
+                currentRoad.enterQueue(this);
+                arrivalTime = time;
+            }
+        }
+        this.newPosition = position;
+        this.actualSpeed = (newPosition - previousPosition) * 3.6;
+        if (actualSpeed > legalSpeed(currentRoad)) {
+            commit(currentRoad, OffenceType.SPEEDING);
+        }
+        this.currentRoad.getMovedThisSecond().add(this);
+        return;
     }
 
     /**
@@ -110,11 +129,19 @@ public abstract class Vehicle {
      * crossedThisSecond list and is placed at position 0 of the next road,
      * committing a PROHIBITED_ROAD offence if that road does not allow it.
      *
-     * @author [MY NAME]
+     * @author Aboud;
      */
     public void cross() {
-        // TODO: step d: leave queue, add to crossedThisSecond, position 0 of next road; commit PROHIBITED_ROAD if not allowed
-        throw new UnsupportedOperationException("TODO");
+        currentRoad.getQueue().remove(this);
+        currentRoad.getCrossedThisSecond().add(this);
+        roadIndex++;
+        position = 0;
+        currentRoad = itinerary.get(roadIndex);
+        currentRoad.getVehicles().add(this);
+        if (!itinerary.get(roadIndex).isAllowed(this)) {
+            commit(itinerary.get(roadIndex), OffenceType.PROHIBITED_ROAD);
+        }
+
     }
 
     /**
