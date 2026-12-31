@@ -3,15 +3,16 @@ package trafficsim;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.ListIterator;
 
 /**
  * A road of the network, with the vehicles still driving on it (in order of
  * entry) and the queue of vehicles waiting at its end (FIFO).
  *
- * @author [MY NAME]
+ * @author Aboud
  */
 public abstract class Road {
-
+    static int index = 0;
     private String code;
     private String name;
     private double length;
@@ -25,24 +26,20 @@ public abstract class Road {
 
     /**
      * Creates a road.
-     *
-     * @param code       the road code (e.g. R1)
-     * @param name       the road name
-     * @param start      the start intersection
-     * @param end        the end intersection
-     * @param length     the length in meters
-     * @param speedLimit the speed limit in km/h
      */
-    protected Road(String code, String name, Intersection start, Intersection end,
-                   double length, double speedLimit) {
-        // TODO: store code, name, length, speedLimit, start, end
+    protected Road(String name, Intersection start, Intersection end,
+            double length, double speedLimit) {
+        this.code = "R" + index;
+        index++;
+        this.name = name;
+        this.length = length;
+        this.start = start;
+        this.end = end;
+        this.speedLimit = speedLimit;
     }
 
     /**
      * Says whether a vehicle is allowed to be on this road.
-     *
-     * @param v the vehicle
-     * @return true if the vehicle is allowed on this road
      */
     public abstract boolean isAllowed(Vehicle v);
 
@@ -50,12 +47,22 @@ public abstract class Road {
      * Adds a vehicle to the waiting queue at the end of the road: FIFO; an
      * emergency vehicle goes ahead of ordinary vehicles, behind waiting
      * emergencies.
-     *
-     * @param v the vehicle to queue
      */
     public void enterQueue(Vehicle v) {
-        // TODO: FIFO; an emergency goes ahead of ordinary vehicles, behind waiting emergencies
-        throw new UnsupportedOperationException("TODO");
+        ListIterator<Vehicle> it = queue.listIterator();
+        if (v.get_priority() == 1) {
+            while (it.hasNext()) {
+                Vehicle r = it.next();
+                if (r.get_priority() == 0) {
+                    it.previous();
+                    break;
+                }
+            }
+            it.add(v);
+            return;
+        }
+        queue.addLast(v);
+        return;
     }
 
     /**
@@ -63,103 +70,107 @@ public abstract class Road {
      * position and speed.
      */
     public void displayVehicles() {
-        // TODO: driving and waiting, with position and speed
-        throw new UnsupportedOperationException("TODO");
+        ListIterator<Vehicle> it = vehicles.listIterator();
+        System.out.println("Driving in this Road");
+        while (it.hasNext()) {
+            Vehicle v = it.next();
+            v.display_in_road();
+        }
+        System.out.println("Waiting at the end of this Road");
+        it = queue.listIterator();
+        while (it.hasNext()) {
+            Vehicle v = it.next();
+            v.display_in_road();
+        }
     }
 
     /**
      * Clears this road's per-second lists.
      */
     public void startSecond() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        movedThisSecond.clear();
+        crossedThisSecond.clear();
     }
 
     /**
      * Resets this road to time 0.
      */
     public void reset() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        movedThisSecond.clear();
+        crossedThisSecond.clear();
+        queue.clear();
+        vehicles.clear();
     }
 
     /**
-     * @return the road code
+     * return the road code
      */
     public String getCode() {
-        // TODO: return code
-        throw new UnsupportedOperationException("TODO");
+        return this.code;
     }
 
     /**
-     * @return the road name
+     * return the road name
      */
     public String getName() {
-        // TODO: return name
-        throw new UnsupportedOperationException("TODO");
+        return name;
     }
 
     /**
-     * @return the length in meters
+     * return the length in meters
      */
     public double getLength() {
-        // TODO: return length
-        throw new UnsupportedOperationException("TODO");
+        return length;
     }
 
     /**
-     * @return the speed limit in km/h
+     * return the speed limit in km/h
      */
     public double getSpeedLimit() {
-        // TODO: return speedLimit
-        throw new UnsupportedOperationException("TODO");
+        return speedLimit;
     }
 
     /**
-     * @return the start intersection
+     * return the start intersection
      */
     public Intersection getStart() {
-        // TODO: return start
-        throw new UnsupportedOperationException("TODO");
+        return start;
     }
 
     /**
-     * @return the end intersection
+     * return the end intersection
      */
     public Intersection getEnd() {
-        // TODO: return end
-        throw new UnsupportedOperationException("TODO");
+        return end;
     }
 
     /**
-     * @return the vehicles still driving on this road, in order of entry
+     * return the vehicles still driving on this road, in order of entry
      */
     public List<Vehicle> getVehicles() {
-        // TODO: return vehicles
-        throw new UnsupportedOperationException("TODO");
+        return vehicles;
     }
 
     /**
-     * @return the queue of vehicles waiting at the end of this road
+     * return the queue of vehicles waiting at the end of this road
      */
     public LinkedList<Vehicle> getQueue() {
-        // TODO: return queue
-        throw new UnsupportedOperationException("TODO");
+        return queue;
     }
 
     /**
-     * @return the vehicles that moved on this road this second (read by enforcement units)
+     * return the vehicles that moved on this road this second (read by enforcement
+     * units)
      */
     public List<Vehicle> getMovedThisSecond() {
-        // TODO: return movedThisSecond
-        throw new UnsupportedOperationException("TODO");
+        return movedThisSecond;
     }
 
     /**
-     * @return the vehicles that crossed this road's end this second (read by enforcement units)
+     * return the vehicles that crossed this road's end this second (read by
+     * enforcement units)
      */
     public List<Vehicle> getCrossedThisSecond() {
-        // TODO: return crossedThisSecond
-        throw new UnsupportedOperationException("TODO");
+        return crossedThisSecond;
     }
 }

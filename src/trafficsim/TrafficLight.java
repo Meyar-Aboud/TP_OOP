@@ -1,10 +1,7 @@
 package trafficsim;
 
 /**
- * A traffic light with a color, a counter of elapsed seconds since its last
- * color change, and the color it was created with.
- *
- * @author [MY NAME]
+ * @author Aboud
  */
 public class TrafficLight {
 
@@ -12,45 +9,54 @@ public class TrafficLight {
     private int elapsed;
     private LightColor initialColor;
 
-    /**
-     * Creates a traffic light with the given initial color.
-     *
-     * @param initialColor the color the light starts with
-     */
     public TrafficLight(LightColor initialColor) {
-        // TODO: color and initialColor = initialColor; elapsed = 0
+        this.initialColor = initialColor;
+        this.elapsed = 0;
+        this.color = initialColor;
     }
 
-    /**
-     * Advances the light by one second: green lasts 30 seconds then becomes
-     * orange; orange lasts 5 seconds then becomes red; red waits.
-     */
     public void updateColor() {
-        // TODO: one second: green 30 s then orange; orange 5 s then red; red waits
-        throw new UnsupportedOperationException("TODO");
+        this.elapsed++;
+        if (initialColor == LightColor.GREEN) {
+            if (elapsed == 30) {
+                turnOrange();
+            } else if (elapsed == 35) {
+                turnRed();
+            } else if (elapsed == 70) {
+                this.elapsed = 0;
+                this.turnGreen();
+            }
+        } else {
+            if (elapsed == 35) {
+                turnGreen();
+            } else if (elapsed == 65) {
+                turnOrange();
+            } else if (elapsed == 70) {
+                this.elapsed = 0;
+                this.turnRed();
+            }
+        }
+
     }
 
-    /**
-     * Turns the light green immediately.
-     */
     public void turnGreen() {
-        // TODO: turn the light green
-        throw new UnsupportedOperationException("TODO");
+        this.color = LightColor.GREEN;
     }
 
-    /**
-     * Resets the light to its initial state.
-     */
+    public void turnOrange() {
+        this.color = LightColor.ORANGE;
+    }
+
+    public void turnRed() {
+        this.color = LightColor.RED;
+    }
+
     public void reset() {
-        // TODO: back to the initial color, elapsed = 0
-        throw new UnsupportedOperationException("TODO");
+        elapsed = 0;
+        this.color = initialColor;
     }
 
-    /**
-     * @return the current color of this light
-     */
     public LightColor getColor() {
-        // TODO: return color
-        throw new UnsupportedOperationException("TODO");
+        return color;
     }
 }

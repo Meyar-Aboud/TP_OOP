@@ -2,11 +2,12 @@ package trafficsim;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.ListIterator;
 
 /**
  * A district: the network of roads and intersections, updated second by second.
  *
- * @author [MY NAME]
+ * @author Aboud
  */
 public class District {
 
@@ -16,79 +17,83 @@ public class District {
     /**
      * Adds a road to the district and also to the incoming roads of its end
      * intersection.
-     *
-     * @param r the road to add
      */
     public void addRoad(Road r) {
-        // TODO: also add r to the incoming roads of its end intersection
-        throw new UnsupportedOperationException("TODO");
+        this.roads.add(r);
+        r.getEnd().addIncomingRoad(r);
     }
 
     /**
      * Adds an intersection to the district.
-     *
-     * @param i the intersection to add
      */
     public void addIntersection(Intersection i) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        this.intersections.add(i);
     }
 
     /**
      * Closes an urban street to heavy vehicles.
-     *
-     * @param s the urban street to close
      */
     public void closeToHeavy(UrbanStreet s) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        s.closeToHeavy();
     }
 
     /**
      * Displays the network of this district.
      */
     public void displayNetwork() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+
     }
 
     /**
      * Step a: updates the lights of every intersection.
      */
     public void updateLights() {
-        // TODO: step a: every intersection
-        throw new UnsupportedOperationException("TODO");
+        ListIterator<Intersection> it = intersections.listIterator();
+        while (it.hasNext()) {
+            Intersection i = it.next();
+            i.updateLights();
+        }
     }
 
     /**
      * Clears every road's per-second lists.
      */
     public void startSecond() {
-        // TODO: clear every road's per-second lists
-        throw new UnsupportedOperationException("TODO");
+        ListIterator<Road> it = roads.listIterator();
+        while (it.hasNext()) {
+            Road r = it.next();
+            r.startSecond();
+        }
     }
 
     /**
      * Resets the district to time 0.
      */
     public void reset() {
-        // TODO: time 0
-        throw new UnsupportedOperationException("TODO");
+        ListIterator<Road> it = roads.listIterator();
+        while (it.hasNext()) {
+            Road r = it.next();
+            r.reset();
+        }
+        ListIterator<Intersection> iit = intersections.listIterator();
+        while (iit.hasNext()) {
+            Intersection i = iit.next();
+            i.updateLights();
+        }
+
     }
 
     /**
      * @return the roads of this district, in order of addition
      */
     public List<Road> getRoads() {
-        // TODO: return roads
-        throw new UnsupportedOperationException("TODO");
+        return roads;
     }
 
     /**
      * @return the intersections of this district, in order of addition
      */
     public List<Intersection> getIntersections() {
-        // TODO: return intersections
-        throw new UnsupportedOperationException("TODO");
+        return intersections;
     }
 }
