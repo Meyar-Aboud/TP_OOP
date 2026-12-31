@@ -11,7 +11,7 @@ import java.util.ListIterator;
  * @author Aboud
  */
 public abstract class Intersection {
-    static int counter;
+    static int counter = 1;
     private String code;
     private String name;
     private List<Road> incomingRoads = new ArrayList<>();
@@ -45,16 +45,20 @@ public abstract class Intersection {
      * crosses if it is an emergency or canCross(road); at most one vehicle per
      * road.
      */
-    public void crossVehicles() {
-        ListIterator<Road> it = incomingRoads.listIterator();
-        while (it.hasNext()) {
-            Road r = it.next();
-            Vehicle v = r.getQueue().peek();
+   public void crossVehicles(int time) {
+    ListIterator<Road> it = incomingRoads.listIterator();
+
+    while (it.hasNext()) {
+        Road r = it.next();
+        Vehicle v = r.getQueue().peek();
+
+        if (v != null) {
             if (v.isEmergency() || canCross(r)) {
                 v.cross();
             }
         }
     }
+}
 
     /**
      * Updates the lights of this intersection.

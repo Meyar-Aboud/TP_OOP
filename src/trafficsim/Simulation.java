@@ -1,12 +1,11 @@
 package trafficsim;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A traffic simulation: runs a district with a scenario and a placement of
- * enforcement units, second by second, until all vehicles left.
- *
- * @author [PARTNER NAME]
+
+ * @author Benagoune Kinane El Anis
  */
 public class Simulation {
 
@@ -17,65 +16,108 @@ public class Simulation {
     private int time;
     private int nextDeparture;
 
-    /**
-     * Creates a simulation.
-     *
-     * @param district  the district to simulate
-     * @param scenario  the scenario: the vehicles in departure order
-     * @param placement the placement of the enforcement units
-     */
     public Simulation(District district, Scenario scenario, Placement placement) {
-        // TODO: store district, scenario, placement; create the register
+        this.district = district;
+        this.scenario = scenario;
+        this.placement = placement;
+        register = new OffenceRegister();
     }
 
-    /**
-     * Runs the simulation: at time 0 resets everything and starts with an
-     * empty register, steps until all vehicles have left, then removes the
-     * emergency offences.
-     */
     public void run() {
-        // TODO: time 0: reset everything, empty register; step() until all vehicles left; removeEmergency()
-        throw new UnsupportedOperationException("TODO");
+        time = 0;
+        nextDeparture = 0;
+        district.reset();
+        for (Vehicle v : scenario.getVehicles()) {
+            v.reset();
+        }
+        register = new OffenceRegister();
+
+        while (!allVehiclesLeft()) {
+            step();
+        }
+        register.removeEmergency();
     }
 
-    /**
-     * One simulation step: time++, per-second resets, a lights, b one
-     * departure, c moves (iterate over a copy), d crossings, e detect.
-     */
     public void step() {
-        // TODO: time++, per-second resets, a lights, b one departure, c moves (iterate over a copy), d crossings, e detect
-        throw new UnsupportedOperationException("TODO");
+        time++;
+        for (Vehicle v : scenario.getVehicles()) {
+            v.startSecond();
+        }
+        district.startSecond();
+
+      
+        district.updateLights();
+
+       
+        if (nextDeparture < scenario.getVehicles().size()) {
+            scenario.getVehicles().get(nextDeparture).depart();
+            nextDeparture++;
+        }
+
+       
+        for (Road road : district.getRoads()) {
+            for (Vehicle v : new ArrayList<>(road.getVehicles())) {
+                v.move(time);
+            }
+        }
+
+       
+       for (Intersection i : district.getIntersections()) {
+    i.crossVehicles(time);
+}
+
+       
+        for (EnforcementUnit unit : placement.getUnits()) {
+            unit.detect(time, register);
+        }
     }
 
-    /**
-     * @return the number of committed offences (all vehicles, each road and type once)
-     */
+    private boolean allVehiclesLeft() {
+        if (nextDeparture < scenario.getVehicles().size()) {
+            return false;
+        }
+        for (Vehicle v : scenario.getVehicles()) {
+            if (!v.isLeft()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public int countCommitted() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        int count = 0;
+        for (Vehicle v : scenario.getVehicles()) {
+            for (Road road : v.getCommittedOffences().keySet()) {
+                count += v.getCommittedOffences().get(road).size();
+            }
+        }
+        return count;
     }
 
-    /**
-     * @return the number of reported committed offences divided by the number of committed offences; no division by zero
-     */
-    public double detectionRate() {
-        // TODO: reported committed / committed; no division by zero
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    /**
-     * @return the lines for committed offences that were not reported, like "V1 | R5 | SPEEDING"
-     */
     public List<String> unreported() {
-        // TODO: lines like V1 | R5 | SPEEDING
-        throw new UnsupportedOperationException("TODO");
+        List<String> lines = new ArrayList<>();
+        for (Vehicle v : scenario.getVehicles()) {
+            for (Road road : v.getCommittedOffences().keySet()) {
+                for (OffenceType type : v.getCommittedOffences().get(road)) {
+                    if (!register.contains(v, road, type)) {
+                        lines.add(v.getRegistration() + " | " + road.getCode() + " | " + type);
+                    }
+                }
+            }
+        }
+        return lines;
     }
 
-    /**
-     * @return the offence register of this simulation
-     */
+    public double detectionRate() {
+        int committed = countCommitted();
+        if (committed == 0) {
+            return 0;
+        }
+        int reported = committed - unreported().size();
+        return (double) reported / committed;
+    }
+
     public OffenceRegister getRegister() {
-        // TODO: return register
-        throw new UnsupportedOperationException("TODO");
+        return register;
     }
 }

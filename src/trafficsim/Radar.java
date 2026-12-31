@@ -1,27 +1,35 @@
-import trafficsim;
+package trafficsim;
 
-public class Radar {
+/**
+ * A speed radar at a fixed position on a road, with a tolerance.
+ *
+ * @author Benagoune Kinane El Anis
+ */
+public class Radar implements EnforcementUnit {
+
     private Road road;
-      private double position;
+    private double position;
     private double tolerance;
 
-    public Radar(Road road, double position, double tolerance){
+    public Radar(Road road, double position, double tolerance) {
         this.road = road;
         this.position = position;
         this.tolerance = tolerance;
     }
+
     @Override
-     public void detect(int time, OffenceRegister r) {
-        for (Vehicle vehicle : road.getVehicles()) {
-            if (vehicle.passed(position, time)
-                    && vehicle.actualSpeed() > road.legalSpeed() + tolerance) {
-                r.report(vehicle, this, time);
+    public void detect(int time, OffenceRegister r) {
+        for (Vehicle vehicle : road.getMovedThisSecond()) {
+            if (vehicle.hasPassed(position)
+                    && vehicle.getActualSpeed() > vehicle.legalSpeed(road) + tolerance) {
+                r.add(new Offence(vehicle, road, time, OffenceType.SPEEDING,
+                        this, vehicle.getActualSpeed()));
             }
         }
     }
-     public String description() {
-        return "Radar " + road.getId() + " at " + position + " m";
+
+    @Override
+    public String description() {
+        return "Radar " + road.getCode() + " at " + Math.round(position) + " m";
     }
-
-
 }

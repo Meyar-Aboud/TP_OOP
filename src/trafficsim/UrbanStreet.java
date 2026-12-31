@@ -24,7 +24,7 @@ public class UrbanStreet extends Road {
      * closed to heavy vehicles.
      */
     @Override
-    public boolean isAllowed(Vehicle v) {
-        return v.isHeavy() && closedToHeavy;
-    }
+public boolean isAllowed(Vehicle v) {
+    return !(v.isHeavy() && closedToHeavy);
+}
 }

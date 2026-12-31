@@ -4,12 +4,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.HashSet;
 
 /**
- * A vehicle that follows an itinerary of roads through the district, moving
- * second by second, and keeps track of the offences it commits.
- *
- * @author [PARTNER NAME]
+
+ * @author Benagoune Kinane El Anis
  */
 public abstract class Vehicle {
 
@@ -28,55 +27,48 @@ public abstract class Vehicle {
     private int arrivalTime;
     private boolean left;
 
-    /**
-     * Creates a vehicle.
-     */
+   
     protected Vehicle(String registration, double maxSpeed, double usualSpeed,
             boolean runsRedLights, List<Road> itinerary) {
-        // TODO: store registration, maxSpeed, usualSpeed, runsRedLights, itinerary
+
+        this.registration = registration;
+        this.maxSpeed = maxSpeed;
+        this.usualSpeed = usualSpeed;
+        this.runsRedLights = runsRedLights;
+        this.itinerary = itinerary;
+        arrivalTime = -1;
     }
 
-    /**
-     * Gives the legal speed of this vehicle on the given road.
-     *
-     * @param r the road
-     * @return the legal speed in km/h
-     */
+   
     public abstract double legalSpeed(Road r);
 
     public abstract int get_priority();
 
     public void display_in_road() {
-        System.out.println("Vehicle : " + this.registration + "Current speed : " + this.actualSpeed
-                + " current position : " + this.position);
+        System.out.println("Vehicle : " + this.registration
+                + " Current speed : " + this.actualSpeed
+                + " Current position : " + this.position);
     }
 
-    /**
-     * @return false here
-     */
+   
     public boolean isHeavy() {
-        // TODO: false here
-        throw new UnsupportedOperationException("TODO");
+        return false;
     }
 
-    /**
-     * @return false here
-     */
+   
     public boolean isEmergency() {
-        // TODO: false here
-        throw new UnsupportedOperationException("TODO");
+        return false;
     }
 
-    /**
-     * Records a committed offence, at most once per road and per type.
-     *
-     * @param r the road on which the offence is committed
-     * @param t the type of offence
-     */
-    public void commit(Road r, OffenceType t) {
-        // TODO: record once per road and per type
-        throw new UnsupportedOperationException("TODO");
+   
+  public void commit(Road r, OffenceType t) {
+    Set<OffenceType> types = committedOffences.get(r);
+    if (types == null) {
+        types = new HashSet<>();
+        committedOffences.put(r, types);
     }
+    types.add(t);
+}
 
     /**
      * Makes the vehicle depart from position 0 of its first road, committing a
@@ -89,14 +81,15 @@ public abstract class Vehicle {
         position = 0;
         currentRoad = itinerary.get(roadIndex);
         currentRoad.getVehicles().add(this);
+
         if (!itinerary.get(roadIndex).isAllowed(this)) {
             commit(itinerary.get(roadIndex), OffenceType.PROHIBITED_ROAD);
         }
     }
 
     /**
-     * move the vehicle one second
-     * 
+     * Move the vehicle one second.
+     *
      * @author Aboud
      */
     public void move(int time) {
@@ -105,6 +98,7 @@ public abstract class Vehicle {
         this.position = position + usualSpeed / 3.6;
 
         if (position >= currentRoad.getLength()) {
+
             currentRoad.getVehicles().remove(this);
             position = currentRoad.getLength();
 
@@ -115,13 +109,18 @@ public abstract class Vehicle {
                 arrivalTime = time;
             }
         }
+
         this.newPosition = position;
         this.actualSpeed = (newPosition - previousPosition) * 3.6;
+
+        
+        this.actualSpeed = Math.round(this.actualSpeed * 1000) / 1000.0;
+
         if (actualSpeed > legalSpeed(currentRoad)) {
             commit(currentRoad, OffenceType.SPEEDING);
         }
+
         this.currentRoad.getMovedThisSecond().add(this);
-        return;
     }
 
     /**
@@ -129,134 +128,97 @@ public abstract class Vehicle {
      * crossedThisSecond list and is placed at position 0 of the next road,
      * committing a PROHIBITED_ROAD offence if that road does not allow it.
      *
-     * @author Aboud;
+     * @author Aboud
      */
     public void cross() {
         currentRoad.getQueue().remove(this);
         currentRoad.getCrossedThisSecond().add(this);
+
         roadIndex++;
         position = 0;
         currentRoad = itinerary.get(roadIndex);
         currentRoad.getVehicles().add(this);
+
         if (!itinerary.get(roadIndex).isAllowed(this)) {
             commit(itinerary.get(roadIndex), OffenceType.PROHIBITED_ROAD);
         }
-
     }
 
-    /**
-     * Says whether the vehicle passed the given position during this second's
-     * move.
-     *
-     * @param p the position in meters
-     * @return previousPosition &lt;= p &lt;= newPosition
-     */
+    
     public boolean hasPassed(double p) {
-        // TODO: previousPosition <= p <= newPosition
-        throw new UnsupportedOperationException("TODO");
+        return previousPosition <= p && p <= newPosition;
     }
 
-    /**
-     * Prepares this vehicle for a new second.
-     */
+    
     public void startSecond() {
-        // TODO: actualSpeed = 0
-        throw new UnsupportedOperationException("TODO");
+        actualSpeed = 0;
     }
 
-    /**
-     * Resets this vehicle to time 0.
-     */
+    
     public void reset() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        currentRoad = null;
+        roadIndex = 0;
+        position = 0;
+        previousPosition = 0;
+        newPosition = 0;
+        actualSpeed = 0;
+        arrivalTime = -1;
+        left = false;
+        committedOffences.clear();
     }
 
-    /**
-     * @return the registration
-     */
+   
     public String getRegistration() {
-        // TODO: return registration
-        throw new UnsupportedOperationException("TODO");
+        return registration;
     }
 
-    /**
-     * @return the max speed in km/h
-     */
+  
     public double getMaxSpeed() {
-        // TODO: return maxSpeed
-        throw new UnsupportedOperationException("TODO");
+        return maxSpeed;
     }
 
-    /**
-     * @return the usual speed in km/h
-     */
+    
     public double getUsualSpeed() {
-        // TODO: return usualSpeed
-        throw new UnsupportedOperationException("TODO");
+        return usualSpeed;
     }
 
-    /**
-     * @return true if the vehicle runs red lights
-     */
+    
     public boolean isRunsRedLights() {
-        // TODO: return runsRedLights
-        throw new UnsupportedOperationException("TODO");
+        return runsRedLights;
     }
 
-    /**
-     * @return the itinerary, the list of roads the vehicle follows
-     */
+   
     public List<Road> getItinerary() {
-        // TODO: return itinerary
-        throw new UnsupportedOperationException("TODO");
+        return itinerary;
     }
 
-    /**
-     * @return the road the vehicle is currently on
-     */
+    
     public Road getCurrentRoad() {
-        // TODO: return currentRoad
-        throw new UnsupportedOperationException("TODO");
+        return currentRoad;
     }
 
-    /**
-     * @return the position in meters on the current road
-     */
+    
     public double getPosition() {
-        // TODO: return position
-        throw new UnsupportedOperationException("TODO");
+        return position;
     }
 
-    /**
-     * @return the actual speed in km/h during this second's move
-     */
+   
     public double getActualSpeed() {
-        // TODO: return actualSpeed
-        throw new UnsupportedOperationException("TODO");
+        return actualSpeed;
     }
 
-    /**
-     * @return the time (in seconds) the vehicle arrived at the end of its last road
-     */
+   
     public int getArrivalTime() {
-        // TODO: return arrivalTime
-        throw new UnsupportedOperationException("TODO");
+        return arrivalTime;
     }
 
-    /**
-     * @return the committed offences, by road and by type (each road and type once)
-     */
+   
     public Map<Road, Set<OffenceType>> getCommittedOffences() {
-        // TODO: return committedOffences
-        throw new UnsupportedOperationException("TODO");
+        return committedOffences;
     }
 
-    /**
-     * @return true if the vehicle left the district
-     */
+   
     public boolean isLeft() {
-        // TODO: return left
-        throw new UnsupportedOperationException("TODO");
+        return left;
     }
 }

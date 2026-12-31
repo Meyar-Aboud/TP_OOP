@@ -1,50 +1,31 @@
 package trafficsim;
-
 /**
- * An enforcement officer placed at a fixed position on a road: reports
- * speeding (without tolerance) and prohibited-road offences of the vehicles
- * that pass him this second.
- *
- * @author [PARTNER NAME]
+ * @author Benagoune Kinane El Anis
  */
-public class EnforcementOfficer extends PoliceOfficer implements EnforcementUnit {
-
+public class EnforcementOfficer extends PoliceOfficer implements EnforcementUnit{
     private Road road;
-    private double position;
+    private double position; 
 
-    /**
-     * Creates an enforcement officer.
-     *
-     * @param badge    the badge number
-     * @param name     the name
-     * @param road     the road the officer is on
-     * @param position the position in meters on the road
-     */
-    public EnforcementOfficer(String badge, String name, Road road, double position) {
-        super(badge, name);
-        // TODO: store road and position
+    public EnforcementOfficer (String badge, String name, Road road, double position){
+         super(badge, name);
+         this.road = road;
+         this.position = position;
     }
+  @Override
+public void detect(int time, OffenceRegister r) {
+    for (Vehicle v : road.getMovedThisSecond()) {
+        if (v.hasPassed(position) && !v.isEmergency()) {
+            if (v.getActualSpeed() > v.legalSpeed(road)) {
+                r.add(new Offence(v, road, time, OffenceType.SPEEDING, this, v.getActualSpeed()));
+            }
+            if (!road.isAllowed(v)) {
+                r.add(new Offence(v, road, time, OffenceType.PROHIBITED_ROAD, this));
+            }
+        }
+    }
+}
 
-    /**
-     * Reports, for every vehicle of this road's movedThisSecond list that
-     * passed the officer's position: speeding (no tolerance) and prohibited
-     * road. Emergency vehicles are never reported.
-     *
-     * @param time the current simulation time (in seconds)
-     * @param r    the offence register to report into
-     */
-    @Override
-    public void detect(int time, OffenceRegister r) {
-        // TODO: vehicles in road.movedThisSecond that passed; speeding (no tolerance) and prohibited road; never emergencies
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    /**
-     * @return a description, e.g. "Officer Benali (R4 at 100 m)"
-     */
-    @Override
-    public String description() {
-        // TODO: e.g. Officer Benali (R4 at 100 m)
-        throw new UnsupportedOperationException("TODO");
-    }
+public String description() {
+    return "Officer " + getName() + " (" + road.getCode() + " at " + Math.round(position) + " m)";
+}
 }

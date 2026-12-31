@@ -46,13 +46,23 @@ public class TrafficLightIntersection extends Intersection {
      * is green, or if it runs red lights (in which case it commits a
      * RED_LIGHT offence when the light is red).
      */
-    @Override
-    public boolean canCross(Road from) {
-        if (controlledBy.get(from).getColor() == LightColor.GREEN || from.getQueue().peek().isRunsRedLights()) {
+   @Override
+public boolean canCross(Road from) {
+    Vehicle v = from.getQueue().peek();
+
+    if (v != null) {
+        if (controlledBy.get(from).getColor() == LightColor.GREEN) {
             return true;
         }
-        return false;
+
+        if (v.isRunsRedLights()) {
+            v.commit(from, OffenceType.RED_LIGHT);
+            return true;
+        }
     }
+
+    return false;
+}
 
     /**
      * Updates the lights: only the non-red light is updated; if it turns red,
@@ -65,11 +75,35 @@ public class TrafficLightIntersection extends Intersection {
     }
 
     /**
-     * Displays the state of this intersection's lights.
-     */
-    public void displayLights() {
+ * Displays the state of this intersection's lights.
+ */
+public void displayLights() {
 
+    System.out.println("========== TRAFFIC LIGHTS ==========");
+    System.out.println("Intersection: " + getCode() + " - " + getName());
+
+    System.out.println("\nFirst light: " + first.getColor());
+    System.out.println("Controlled roads:");
+
+    for (Map.Entry<Road, TrafficLight> entry : controlledBy.entrySet()) {
+        if (entry.getValue() == first) {
+            Road r = entry.getKey();
+            System.out.println("  " + r.getCode() + " - " + r.getName());
+        }
     }
+
+    System.out.println("\nSecond light: " + second.getColor());
+    System.out.println("Controlled roads:");
+
+    for (Map.Entry<Road, TrafficLight> entry : controlledBy.entrySet()) {
+        if (entry.getValue() == second) {
+            Road r = entry.getKey();
+            System.out.println("  " + r.getCode() + " - " + r.getName());
+        }
+    }
+
+    System.out.println("====================================");
+}
 
     /**
      * Resets this intersection to time 0.

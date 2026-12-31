@@ -24,15 +24,22 @@ public class TrafficOfficer extends PoliceOfficer {
      * examined first.
      */
     public Vehicle authorize(List<Road> incoming) {
-        ListIterator<Road> it = incoming.listIterator();
-        Vehicle chosen =null;
-        int chosen_time=-1;
-        while(it.hasNext()){
-            Road r = it.next();
-            if (!r.getQueue().isEmpty() &&(chosen_time==-1 || chosen_time>r.getQueue().peek().getArrivalTime())){
-                chosen = r.getQueue().peek();
-            }
+    ListIterator<Road> it = incoming.listIterator();
+    Vehicle chosen = null;
+    int chosen_time = -1;
+
+    while (it.hasNext()) {
+        Road r = it.next();
+
+        if (!r.getQueue().isEmpty()
+                && (chosen_time == -1
+                || chosen_time > r.getQueue().peek().getArrivalTime())) {
+
+            chosen = r.getQueue().peek();
+            chosen_time = chosen.getArrivalTime();
         }
-        return chosen;
     }
+
+    return chosen;
+}
 }

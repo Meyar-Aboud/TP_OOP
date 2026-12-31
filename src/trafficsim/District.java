@@ -37,13 +37,38 @@ public class District {
         s.closeToHeavy();
     }
 
-    /**
-     * Displays the network of this district.
-     */
     public void displayNetwork() {
 
+    System.out.println("========== DISTRICT NETWORK ==========");
+
+    System.out.println("\n--- INTERSECTIONS ---");
+
+    ListIterator<Intersection> iit = intersections.listIterator();
+
+    while (iit.hasNext()) {
+        Intersection i = iit.next();
+
+        System.out.println(i.getCode() + " : " + i.getName());
     }
 
+    System.out.println("\n--- ROADS ---");
+
+    ListIterator<Road> rit = roads.listIterator();
+
+    while (rit.hasNext()) {
+        Road r = rit.next();
+
+        System.out.println(
+                r.getCode() + " : " + r.getName()
+                + " | Start: " + r.getStart().getCode()
+                + " | End: " + r.getEnd().getCode()
+                + " | Length: " + r.getLength() + " m"
+                + " | Speed limit: " + r.getSpeedLimit() + " km/h"
+        );
+    }
+
+    System.out.println("=======================================");
+}
     /**
      * Step a: updates the lights of every intersection.
      */
@@ -78,7 +103,7 @@ public class District {
         ListIterator<Intersection> iit = intersections.listIterator();
         while (iit.hasNext()) {
             Intersection i = iit.next();
-            i.updateLights();
+            i.reset();
         }
 
     }

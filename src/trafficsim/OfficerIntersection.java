@@ -22,11 +22,11 @@ public class OfficerIntersection extends Intersection {
     /**
      * Authorizes the vehicle to cross this second, then crosses as usual.
      */
-    @Override
-    public void crossVehicles() {
-        authorized=officer.authorize(getIncomingRoads());
-        super.crossVehicles();
-    }
+   @Override
+public void crossVehicles(int time) {
+    authorized = officer.authorize(getIncomingRoads());
+    super.crossVehicles(time);
+}
 
     /**
      * The vehicle at the head of the given road's queue can cross only if it is
