@@ -11,29 +11,19 @@ import java.util.ListIterator;
  * @author Aboud
  */
 public abstract class Intersection {
-    static int counter = 1;
+
     private String code;
     private String name;
     private List<Road> incomingRoads = new ArrayList<>();
 
-    /**
-     * Creates an intersection.
-     * 
-     */
-    protected Intersection(String name) {
-        this.code = "I" + counter;
-        counter++;
+    protected Intersection(String code, String name) {
+        this.code = code;
         this.name = name;
     }
 
-    /**
-     * Adds an incoming road to this intersection.
-     *
-     */
     public void addIncomingRoad(Road r) {
         incomingRoads.add(r);
     }
-
     /**
      * Says whether the vehicle at the head of the given road's queue can cross
      * this intersection.

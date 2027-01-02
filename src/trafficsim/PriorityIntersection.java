@@ -13,9 +13,9 @@ public class PriorityIntersection extends Intersection {
     /**
      * Creates a priority intersection.
      */
-    public PriorityIntersection(String name) {
-        super(name);
-    }
+   public PriorityIntersection(String code, String name) {
+    super(code, name);
+}
 
     /**
      * Sets the main road of this intersection.

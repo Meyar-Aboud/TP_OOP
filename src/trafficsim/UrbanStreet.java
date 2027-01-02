@@ -7,9 +7,9 @@ public class UrbanStreet extends Road {
 
     private boolean closedToHeavy = false;
 
-    public UrbanStreet(String name, Intersection start, Intersection end,
+    public UrbanStreet(String code, String name, Intersection start, Intersection end,
             double length, double speedLimit) {
-        super(name, start, end, length, speedLimit);
+        super(code, name, start, end, length, speedLimit);
     }
 
     /**
@@ -24,7 +24,7 @@ public class UrbanStreet extends Road {
      * closed to heavy vehicles.
      */
     @Override
-public boolean isAllowed(Vehicle v) {
-    return !(v.isHeavy() && closedToHeavy);
-}
+    public boolean isAllowed(Vehicle v) {
+        return !(v.isHeavy() && closedToHeavy);
+    }
 }

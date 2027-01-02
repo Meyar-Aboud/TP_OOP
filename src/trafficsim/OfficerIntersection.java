@@ -14,10 +14,10 @@ public class OfficerIntersection extends Intersection {
     /**
      * Creates an officer-controlled intersection.
      */
-    public OfficerIntersection( String name, TrafficOfficer officer) {
-        super( name);
-        this.officer=officer;
-    }
+   public OfficerIntersection(String code, String name, TrafficOfficer officer) {
+    super(code, name);
+    this.officer = officer;
+}
 
     /**
      * Authorizes the vehicle to cross this second, then crosses as usual.

@@ -19,12 +19,11 @@ public class TrafficLightIntersection extends Intersection {
      * Creates a traffic-light intersection: the first light starts GREEN, the
      * second starts RED.
      */
-    public TrafficLightIntersection(String name) {
-        super(name);
-        first = new TrafficLight(LightColor.GREEN);
-        second = new TrafficLight(LightColor.RED);
-
-    }
+   public TrafficLightIntersection(String code, String name) {
+    super(code, name);
+    first = new TrafficLight(LightColor.GREEN);
+    second = new TrafficLight(LightColor.RED);
+}
 
     /**
      * Assigns a traffic light to an incoming road.
@@ -46,7 +45,7 @@ public class TrafficLightIntersection extends Intersection {
      * is green, or if it runs red lights (in which case it commits a
      * RED_LIGHT offence when the light is red).
      */
-   @Override
+  @Override
 public boolean canCross(Road from) {
     Vehicle v = from.getQueue().peek();
 
@@ -56,14 +55,15 @@ public boolean canCross(Road from) {
         }
 
         if (v.isRunsRedLights()) {
-            v.commit(from, OffenceType.RED_LIGHT);
+            if (controlledBy.get(from).getColor() == LightColor.RED) {
+                v.commit(from, OffenceType.RED_LIGHT);
+            }
             return true;
         }
     }
 
     return false;
 }
-
     /**
      * Updates the lights: only the non-red light is updated; if it turns red,
      * the other light is turned green.

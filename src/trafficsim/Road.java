@@ -12,7 +12,7 @@ import java.util.ListIterator;
  * @author Aboud
  */
 public abstract class Road {
-    static int index = 0;
+    static int index = 1;
     private String code;
     private String name;
     private double length;
@@ -27,10 +27,10 @@ public abstract class Road {
     /**
      * Creates a road.
      */
-    protected Road(String name, Intersection start, Intersection end,
-            double length, double speedLimit) {
-        this.code = "R" + index;
-        index++;
+   protected Road(String code, String name, Intersection start, Intersection end,
+        double length, double speedLimit) {
+    this.code = code;
+    // le reste ne change pas
         this.name = name;
         this.length = length;
         this.start = start;
